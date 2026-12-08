@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="th"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#087f8c"><meta name="description" content="ระบบส่งและติดตามงานวิจัยสำหรับครู พร้อมประเมินงานและจัดการผลการพิจารณา">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://script.google.com https://*.googleusercontent.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'; connect-src 'self'">
+  <title>ระบบส่งงานวิจัย</title><link rel="icon" href="assets/book.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css"><script type="module" src="js/app.js"></script>
+</head><body>
+<a class="skip-link" href="#main">ข้ามไปเนื้อหา</a>
+<header class="header"><div class="header-inner">
+  <a class="brand" href="#submit"><img src="assets/book.svg" width="42" height="36" alt=""><span>ระบบส่งงานวิจัย</span></a>
+  <button class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="navigation" aria-label="เปิดเมนู"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <nav id="navigation" aria-label="เมนูหลัก"><a href="#submit" class="nav-link active">ส่งงานวิจัย</a><a href="#track" class="nav-link">ติดตามงาน</a><a href="#admin" class="nav-link" id="admin-nav" hidden>จัดการระบบ</a><button class="button small" id="account-button">เข้าสู่ระบบ</button></nav>
+</div></header>
+<main id="main" class="main">
+  <div id="service-status" class="notice" role="status" hidden></div>
+  <section id="submit-view" aria-labelledby="submit-heading">
+    <div class="page-grid"><div class="primary-column">
+      <h1 id="submit-heading">ส่งงานวิจัย</h1>
+      <p class="intro">ระบบสำหรับส่งผลงานวิจัยของครู เพื่อเข้าสู่กระบวนการประเมิน<br class="desktop-break">กรุณากรอกข้อมูลให้ครบถ้วน และอัปโหลดไฟล์ในรูปแบบ PDF</p>
+      <div id="revision-banner" class="notice" hidden></div>
+      <form id="submission-form" class="submission-form">
+        <div class="field-row"><label><span>ชื่อ-สกุล <span class="required">*</span></span><input name="name" id="researcher-name" placeholder="กรอกชื่อ-สกุล" required maxlength="150" autocomplete="name"></label>
+        <label><span>กลุ่มสาระการเรียนรู้ <span class="required">*</span></span><select name="subject" required><option value="">เลือกกลุ่มสาระการเรียนรู้</option></select></label></div>
+        <label><span>ชื่องานวิจัย <span class="required">*</span></span><input name="title" placeholder="กรอกชื่องานวิจัย" required maxlength="400"></label>
+        <div class="field"><label for="pdf-file"><span>ไฟล์งานวิจัย (PDF) <span class="required">*</span></span></label>
+          <div class="drop-zone" id="drop-zone">
+            <svg class="upload-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 31V6m-9 9 9-9 9 9M8 29v10a3 3 0 0 0 3 3h26a3 3 0 0 0 3-3V29"/></svg>
+            <strong id="file-title">ลากและวางไฟล์ PDF ที่นี่</strong><span>หรือ</span>
+            <label class="button outline file-button" for="pdf-file">เลือกไฟล์จากเครื่อง</label>
+            <input id="pdf-file" name="file" type="file" accept="application/pdf,.pdf" class="visually-hidden">
+            <span class="file-meta" id="file-meta">รองรับไฟล์ PDF เท่านั้น ขนาดไม่เกิน 10 MB</span>
+            <button type="button" class="text-button" id="remove-file" hidden>ลบไฟล์ที่เลือก</button>
+          </div>
+        </div>
+        <label class="check-label"><input name="consent" type="checkbox" required><span>ข้าพเจ้ายืนยันว่า ข้อมูลและไฟล์งานวิจัยที่ส่งเป็นผลงานของข้าพเจ้าเอง และยินยอมให้นำไปใช้ในการประเมินตามวัตถุประสงค์ของระบบ <span class="required">*</span></span></label>
+        <p id="submit-error" class="error-text" role="alert" hidden></p>
+        <button class="button full" id="submit-button" type="submit">เข้าสู่ระบบเพื่อส่งงาน</button>
+        <button class="text-button" id="cancel-revision" type="button" hidden>ยกเลิกการส่งฉบับแก้ไข</button>
+      </form>
+    </div>
+    <aside class="guidance"><section class="info-panel"><h2>ขั้นตอนการส่งงาน</h2>
+      <ol class="steps"><li><span class="step-number">01</span><div><h3>เตรียมไฟล์ PDF</h3><p>จัดเตรียมไฟล์งานวิจัยในรูปแบบ PDF<br>ขนาดไม่เกิน 10 MB</p></div></li><li><span class="step-number">02</span><div><h3>ส่งงานวิจัย</h3><p>เข้าสู่ระบบ กรอกข้อมูลให้ครบถ้วน<br>และอัปโหลดไฟล์งานวิจัย</p></div></li><li><span class="step-number">03</span><div><h3>ติดตามผลการประเมิน</h3><p>ตรวจสอบสถานะและผลการประเมิน<br>ได้ที่เมนู “ติดตามงาน”</p></div></li></ol>
+    </section><section class="info-panel account-info"><h2>เกี่ยวกับบัญชีผู้ใช้งาน</h2><p>ส่งงานผ่านบัญชีของท่าน เพื่อให้ติดตามผลงานได้เฉพาะเจ้าของงาน กรุณาเข้าสู่ระบบก่อนกดส่งงานทุกครั้ง</p><p>หากยังไม่มีบัญชี เลือก “สมัครบัญชี” ในหน้าต่างเข้าสู่ระบบ หากลืมรหัสผ่าน กรุณาติดต่อผู้ดูแล</p></section></aside></div>
+  </section>
+  <section id="track-view" hidden aria-labelledby="track-heading"><div class="section-heading"><div><h1 id="track-heading">ติดตามงานวิจัย</h1><p class="intro">รายการงานและผลการพิจารณาที่บัญชีของท่านมีสิทธิ์เข้าถึง</p></div><button class="button outline" id="refresh-jobs">โหลดรายการใหม่</button></div>
+    <div class="filters"><label>ค้นหางาน<input id="search-jobs" type="search" placeholder="ชื่องานวิจัย ชื่อผู้ส่ง หรือเลขอ้างอิง"></label><label>สถานะ<select id="filter-status"><option value="">ทุกสถานะ</option><option>รับงานแล้ว</option><option>อยู่ระหว่างประเมิน</option><option>ต้องแก้ไข</option><option>ผ่านการประเมิน</option></select></label></div>
+    <p id="job-message" class="empty-state">กรุณาเข้าสู่ระบบเพื่อดูรายการงานของท่าน</p><div id="jobs" class="jobs"></div>
+  </section>
+  <section id="admin-view" hidden aria-labelledby="admin-heading"><h1 id="admin-heading">จัดการระบบ</h1><p class="intro">จัดการบัญชีผู้ประเมิน และเกณฑ์สำหรับงานใหม่</p><div id="admin-content"></div></section>
+</main>
+<footer><div><strong>ระบบส่งงานวิจัย</strong><span>ระบบบริการสำหรับบุคลากรทางการศึกษา</span></div></footer>
+<dialog id="auth-dialog" aria-labelledby="auth-title"><div class="dialog-header"><h2 id="auth-title">เข้าสู่ระบบ</h2><button type="button" class="icon-button close-dialog" aria-label="ปิดหน้าต่าง">×</button></div><p id="auth-context" class="muted">ใช้บัญชีของท่านเพื่อส่งงานและติดตามผล</p>
+  <form id="auth-form"><label id="signup-name-label" hidden>ชื่อ-สกุล<input name="name" maxlength="150" autocomplete="name"></label><label>อีเมล<input name="email" type="email" required maxlength="254" autocomplete="username"></label><label>รหัสผ่าน<input name="password" type="password" required maxlength="128" autocomplete="current-password"></label><label id="confirm-label" hidden>ยืนยันรหัสผ่าน<input name="confirm" type="password" maxlength="128" autocomplete="new-password"></label><p id="password-help" class="muted" hidden>ตั้งรหัสผ่านอย่างน้อย 12 ตัวอักษร ไม่ใช้รหัสผ่านเดียวกับบัญชีอื่น</p><p class="error-text" id="auth-error" role="alert" hidden></p><button type="submit" class="button full" id="auth-submit">เข้าสู่ระบบ</button></form>
+  <button type="button" id="toggle-auth" class="text-button">ยังไม่มีบัญชี? สมัครบัญชี</button>
+</dialog>
+<dialog id="detail-dialog" class="wide-dialog" aria-labelledby="detail-title"><div class="dialog-header"><h2 id="detail-title">รายละเอียดงานวิจัย</h2><button class="icon-button close-dialog" aria-label="ปิดหน้าต่าง">×</button></div><div id="detail-content"></div></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+</body></html>
