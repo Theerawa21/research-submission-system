@@ -26,8 +26,8 @@ function service() {
   return { c: context, props, tables, files };
 }
 const credential = n => ({ salt: 'a'.repeat(32), verifier: n.repeat(64) });
-function register(s,email,role) {
-  const r=s.c.api({action:'register',data:{name:email,email,...credential('a'),role}});
+function register(s,username,role) {
+  const r=s.c.api({action:'register',data:{name:username,username,...credential('a'),role}});
   assert.equal(r.ok,true,r.error); return r.data;
 }
 function call(s,auth,action,data={}) { return s.c.api({action,token:auth.token,data}); }
@@ -36,19 +36,19 @@ function promote(s,user,role) { const row=s.tables.get('Users').find(r=>r[0]===u
 const submission = requestId => ({ requestId, name:'ครูทดสอบ',title:'วิจัยการอ่าน',subject:'ภาษาไทย',consent:true,file:{name:'test.pdf',mime:'application/pdf',base64:Buffer.from('%PDF-1.4\ntest').toString('base64')} });
 
 test('public signup cannot self-assign admin role; session contains no credential',()=>{
-  const s=service(); assert.equal(typeof s.c.api,'function'); const u=register(s,'author@example.com','admin');
+  const s=service(); assert.equal(typeof s.c.api,'function'); const u=register(s,'author','admin');
   assert.equal(u.user.role,'author'); assert.equal('verifier' in u.user,false); assert.equal('credentialHash' in u.user,false);
   assert.equal(call(s,u,'users').ok,false);
 });
 test('login rejects invalid verifier and valid login creates a session',()=>{
-  const s=service(); assert.equal(typeof s.c.api,'function'); register(s,'author@example.com');
-  assert.equal(s.c.api({action:'login',data:{email:'author@example.com',verifier:'b'.repeat(64)}}).ok,false);
-  const good=s.c.api({action:'login',data:{email:'author@example.com',verifier:'a'.repeat(64)}}); assert.equal(good.ok,true,good.error);
+  const s=service(); assert.equal(typeof s.c.api,'function'); register(s,'author');
+  assert.equal(s.c.api({action:'login',data:{username:'author',verifier:'b'.repeat(64)}}).ok,false);
+  const good=s.c.api({action:'login',data:{username:'author',verifier:'a'.repeat(64)}}); assert.equal(good.ok,true,good.error);
   assert.equal(call(s,{token:'unknown'},'list').ok,false);
   assert.equal(call(s,good.data,'logout').ok,true); assert.equal(call(s,good.data,'list').ok,false);
 });
 test('duplicate submissions return same reference and other accounts cannot read PDFs',()=>{
-  const s=service(); assert.equal(typeof s.c.api,'function'); const a=register(s,'a@example.com'), b=register(s,'b@example.com');
+  const s=service(); assert.equal(typeof s.c.api,'function'); const a=register(s,'author_a'), b=register(s,'author_b');
   const first=call(s,a,'submit',submission('request-001')); assert.equal(first.ok,true,first.error);
   const retry=call(s,a,'submit',submission('request-001')); assert.equal(retry.data.id,first.data.id); assert.equal(s.files.size,1);
   assert.equal(call(s,b,'list').data.length,0);
@@ -57,7 +57,7 @@ test('duplicate submissions return same reference and other accounts cannot read
   const other=call(s,b,'submit',submission('request-001')); assert.notEqual(other.data.id,first.data.id);
 });
 test('draft, assignment, publication and revision enforce role and version boundaries',()=>{
-  const s=service(); assert.equal(typeof s.c.api,'function'); const a=register(s,'a@example.com'), admin=register(s,'admin@example.com'), reviewer=register(s,'r@example.com'), outsider=register(s,'x@example.com');
+  const s=service(); assert.equal(typeof s.c.api,'function'); const a=register(s,'author_a'), admin=register(s,'admin'), reviewer=register(s,'reviewer_r'), outsider=register(s,'outsider_x');
   promote(s,admin,'admin'); promote(s,reviewer,'reviewer');
   const id=call(s,a,'submit',submission('request-002')).data.id;
   assert.equal(call(s,outsider,'review',{id,answers:Array(10).fill(5),final:true}).ok,false);
@@ -77,7 +77,7 @@ test('draft, assignment, publication and revision enforce role and version bound
   assert.equal(s.files.size,2);
 });
 test('stale admin publication and reopen reject a newer unseen review',()=>{
-  const s=service(); const a=register(s,'a@example.com'), admin=register(s,'admin@example.com'), r=register(s,'r@example.com'); promote(s,admin,'admin');promote(s,r,'reviewer');
+  const s=service(); const a=register(s,'author_a'), admin=register(s,'admin'), r=register(s,'reviewer_r'); promote(s,admin,'admin');promote(s,r,'reviewer');
   const id=call(s,a,'submit',submission('stale-001')).data.id;
   versioned(s,admin,'assign',{id,reviewerId:r.user.id});
   call(s,r,'review',{id,version:1,answers:Array(10).fill(4),final:true});
@@ -89,8 +89,17 @@ test('stale admin publication and reopen reject a newer unseen review',()=>{
   assert.equal(versioned(s,admin,'publish',{id,status:'ผ่านการประเมิน'}).ok,true);
 });
 test('invalid files and expired sessions are rejected before writes',()=>{
-  const s=service(); assert.equal(typeof s.c.api,'function'); const a=register(s,'a@example.com');
+  const s=service(); assert.equal(typeof s.c.api,'function'); const a=register(s,'author_a');
   assert.equal(call(s,a,'submit',{...submission('bad'),consent:false}).ok,false); assert.equal(s.files.size,0);
   const rows=s.tables.get('Sessions'); const data=JSON.parse(rows[1][1]); data.expiresAt=0; rows[1][1]=JSON.stringify(data);
   assert.equal(call(s,a,'list').ok,false);
 });
+test('registration uses a username without email and normalizes duplicate usernames',()=>{
+  const s=service(); const author=register(s,'Research_Teacher');
+  assert.equal(author.user.username,'research_teacher');
+  assert.equal('email' in author.user,false);
+  assert.equal(s.c.api({action:'register',data:{name:'Other',username:'RESEARCH_TEACHER',...credential('b')}}).ok,false);
+  assert.equal(s.c.api({action:'register',data:{name:'Other',username:'teacher@example.com',...credential('b')}}).ok,false);
+  assert.equal(s.c.api({action:'login',data:{username:'RESEARCH_TEACHER',verifier:'a'.repeat(64)}}).ok,true);
+});
+

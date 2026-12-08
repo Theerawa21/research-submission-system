@@ -1,4 +1,4 @@
-import { CONFIG } from '../config.js?v=20261208-1';
+import { CONFIG } from '../config.js?v=20261208-2';
 import { isServiceMessage, isGoogleServiceOrigin } from './security.js';
 
 export class ResearchApi {

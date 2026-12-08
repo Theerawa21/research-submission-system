@@ -4,9 +4,9 @@ var STATUSES_ = ['รับงานแล้ว', 'อยู่ระหว่�
 
 function demand_(ok, message) { if (!ok) throw new Error(message); }
 function cleanText_(value, max) { return typeof value === 'string' ? value.trim().slice(0, max) : ''; }
-function email_(value) {
-  var email = cleanText_(value, 254).toLowerCase();
-  demand_(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email), 'กรุณาระบุอีเมลให้ถูกต้อง'); return email;
+function username_(value) {
+  var username = typeof value === 'string' ? value.trim().toLowerCase() : '';
+  demand_(/^[a-z0-9ก-๙_.-]{3,50}$/.test(username), 'ชื่อผู้ใช้ต้องยาว 3–50 ตัว ใช้อักษรไทย/อังกฤษ ตัวเลข จุด ขีดล่าง หรือขีดกลาง'); return username;
 }
 function validateSubmission_(data) {
   demand_(data && cleanText_(data.name, 150) && cleanText_(data.title, 400), 'กรุณากรอกชื่อและชื่องานวิจัย');
@@ -24,7 +24,7 @@ function score_(answers) {
   return { total: total, average: total / 10 };
 }
 function canRead_(user, job) { return !!user && (user.role === 'admin' || job.ownerId === user.id || (user.role === 'reviewer' && job.reviewerId === user.id)); }
-function publicUser_(user) { return { id: user.id, name: user.name, email: user.email, role: user.role }; }
+function publicUser_(user) { return { id: user.id, name: user.name, username: user.username, role: user.role }; }
 function publicSubmission_(user, job) {
   var privileged = user.role === 'admin' || (user.role === 'reviewer' && job.reviewerId === user.id);
   var visible = privileged || (job.published && job.review && job.review.final && job.review.version === job.version);
@@ -35,3 +35,4 @@ function publicSubmission_(user, job) {
     versions: (job.versions || []).map(function (v) { return { version: v.version, name: v.name, createdAt: v.createdAt }; }),
     history: (job.history || []).map(function (h) { return { at: h.at, text: h.text }; }) };
 }
+

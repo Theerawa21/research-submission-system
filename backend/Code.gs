@@ -26,10 +26,10 @@ function setupNewSystem_() {
   console.log('Database: https://docs.google.com/spreadsheets/d/' + p.getProperty('SPREADSHEET_ID'));
 }
 
-/** Set ADMIN_EMAIL in Script Properties after registering, then run this in the editor. */
+/** Set ADMIN_USERNAME in Script Properties after registering, then run this in the editor. */
 function promoteConfiguredAdmin_() {
-  var email = email_(PropertiesService.getScriptProperties().getProperty('ADMIN_EMAIL'));
-  var user = all_('Users').filter(function (u) { return u.email === email; })[0];
+  var username = username_(PropertiesService.getScriptProperties().getProperty('ADMIN_USERNAME'));
+  var user = all_('Users').filter(function (u) { return u.username === username; })[0];
   demand_(user, 'กรุณาสมัครบัญชีบนหน้าเว็บไซต์ก่อน'); user.role = 'admin'; save_('Users', user);
 }
 
@@ -43,7 +43,7 @@ function api(request) {
     if (action === 'health') return { ok: true, data: { ready: true, subjects: SUBJECTS_ } };
     if (action === 'salt') {
       rate_('salt-global', 300, 600);
-      var address = email_(data.email); var account = all_('Users').filter(function (u) { return u.email === address; })[0];
+      var address = username_(data.username); var account = all_('Users').filter(function (u) { return u.username === address; })[0];
       return { ok: true, data: { salt: account ? account.salt : hmac_('decoy:' + address).slice(0, 32) } };
     }
     if (action === 'register') return { ok: true, data: register_(data) };
@@ -103,17 +103,17 @@ function rate_(key, max, seconds) {
 }
 function validateCredential_(data) { demand_(/^[a-f0-9]{32}$/.test(data.salt || '') && /^[a-f0-9]{64}$/.test(data.verifier || ''), 'ข้อมูลรหัสผ่านไม่ถูกต้อง'); }
 function register_(data) {
-  rate_('register-global', 30, 3600); var address = email_(data.email); validateCredential_(data);
+  rate_('register-global', 30, 3600); var address = username_(data.username); validateCredential_(data);
   demand_(cleanText_(data.name, 150), 'กรุณาระบุชื่อ');
-  demand_(!all_('Users').some(function (u) { return u.email === address; }), 'ไม่สามารถสมัครด้วยอีเมลนี้ได้ กรุณาเข้าสู่ระบบหรือติดต่อผู้ดูแล');
-  var user = { id: Utilities.getUuid(), name: cleanText_(data.name, 150), email: address, role: 'author', salt: data.salt, credentialHash: hmac_(data.verifier), authVersion: 1, createdAt: new Date().toISOString() };
+  demand_(!all_('Users').some(function (u) { return u.username === address; }), 'ไม่สามารถสมัครด้วยชื่อผู้ใช้นี้ได้ กรุณาเข้าสู่ระบบหรือติดต่อผู้ดูแล');
+  var user = { id: Utilities.getUuid(), name: cleanText_(data.name, 150), username: address, role: 'author', salt: data.salt, credentialHash: hmac_(data.verifier), authVersion: 1, createdAt: new Date().toISOString() };
   save_('Users', user); return session_(user);
 }
 function login_(data) {
-  var address = email_(data.email); rate_('login-global', 200, 900); rate_('login:' + address, 8, 900);
-  demand_(/^[a-f0-9]{64}$/.test(data.verifier || ''), 'อีเมลหรือรหัสผ่านไม่ถูกต้อง');
-  var user = all_('Users').filter(function (u) { return u.email === address; })[0];
-  var incoming = hmac_(data.verifier); demand_(user && equal_(incoming, user.credentialHash), 'อีเมลหรือรหัสผ่านไม่ถูกต้อง');
+  var address = username_(data.username); rate_('login-global', 200, 900); rate_('login:' + address, 8, 900);
+  demand_(/^[a-f0-9]{64}$/.test(data.verifier || ''), 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
+  var user = all_('Users').filter(function (u) { return u.username === address; })[0];
+  var incoming = hmac_(data.verifier); demand_(user && equal_(incoming, user.credentialHash), 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
   CacheService.getScriptCache().remove('rate:' + hash_('login:' + address)); return session_(user);
 }
 function session_(user) {
@@ -190,3 +190,4 @@ function publish_(user, data) {
   job.evaluationHistory.push({ version: job.version, rubric: job.rubric, review: job.review, publishedAt: new Date().toISOString(), status: data.status });
   history_(job, 'เผยแพร่ผล: ' + data.status); save_('Submissions', job); return publicSubmission_(user, job);
 }
+
