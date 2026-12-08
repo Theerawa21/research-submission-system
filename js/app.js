@@ -1,5 +1,5 @@
-import {CONFIG} from '../config.js';
-import {ResearchApi} from './api.js';
+import {CONFIG} from '../config.js?v=20261208-1';
+import {ResearchApi} from './api.js?v=20261208-1';
 import {deriveCredential,randomSalt,encodePdf,validatePdf} from './security.js';
 
 const $=selector=>document.querySelector(selector);
@@ -70,3 +70,4 @@ function openReset(id){const user=state.users.find(u=>u.id===id);const dialog=do
 window.addEventListener('hashchange',route);
 async function init(){if(!CONFIG.serviceUrl){$('#service-status').textContent='ยังไม่พร้อมรับงาน — ผู้ดูแลต้องเชื่อมต่อบริการก่อน ขณะนี้ยังส่งงานหรือสมัครบัญชีไม่ได้';$('#service-status').hidden=false;$('#submit-button').disabled=true;$('#auth-submit').disabled=true;}else{try{await api.call('health');const saved=readStored('research-session');if(saved?.token){api.token=saved.token;try{const user=await api.call('me');setAccount({...saved,user});}catch{setAccount(null);}}}catch(error){$('#service-status').textContent=error.message;$('#service-status').hidden=false;}}route();}
 init();
+
