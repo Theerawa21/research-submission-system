@@ -39,7 +39,7 @@ node --test tests/*.test.cjs
 
 - `index.html`, `styles.css`, `js/`: หน้าเว็บที่เผยแพร่ผ่าน GitHub Pages
 - `config.js`: ลิงก์บริการสาธารณะ ไม่มีข้อมูลลับ
-- `backend/Code.gs`, `backend/Domain.gs`, `backend/Bridge.html`, `backend/appsscript.json`: ใส่ใน Apps Script โปรเจกต์ใหม่
+- `backend/Code.gs`, `backend/Domain.gs`, `backend/Admin.gs`, `backend/Bridge.html`, `backend/appsscript.json`: ใส่ใน Apps Script โปรเจกต์ใหม่
 - `tests/`: ทดสอบกฎการส่งงาน สิทธิ์ การเข้าสู่ระบบ การประเมิน และการเชื่อมต่อข้อความ
 - `.github/workflows/check.yml`: ตรวจโค้ดเมื่อ push/เปิด pull request
 
@@ -56,3 +56,4 @@ node --test tests/*.test.cjs
 - [Google: HTML Service และ google.script.run](https://developers.google.com/apps-script/guides/html/communication)
 - [Google: การเผยแพร่ Apps Script web app](https://developers.google.com/apps-script/guides/web)
 - [MDN: Web Crypto deriveBits / PBKDF2](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/deriveBits)
+

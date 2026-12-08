@@ -18,12 +18,13 @@ URL ที่คาดหมายหลัง Pages เผยแพร่สำ
 |---|---|
 | `backend/Code.gs` | `Code.gs` |
 | `backend/Domain.gs` | `Domain.gs` |
+| `backend/Admin.gs` | `Admin.gs` |
 | `backend/Bridge.html` | `Bridge.html` |
 | `backend/appsscript.json` | `appsscript.json` |
 
 เปิด Project Settings → Show "appsscript.json" manifest file in editor เพื่อแสดงไฟล์ manifest
 
-กด Save เลือกฟังก์ชัน `setupNewSystem_` แล้ว Run เจ้าของบัญชีต้องตรวจและอนุญาตสิทธิ์ Google ตามที่ระบบร้องขอ ฟังก์ชันนี้สร้างชีตและโฟลเดอร์ใหม่ ไม่ใช้ชีตต้นทางที่เคยส่งมา
+กด Save เลือกฟังก์ชัน `installSystem` แล้ว Run เจ้าของบัญชีต้องตรวจและอนุญาตสิทธิ์ Google ตามที่ระบบร้องขอ ฟังก์ชันนี้สร้างชีตและโฟลเดอร์ใหม่ ไม่ใช้ชีตต้นทางที่เคยส่งมา
 
 ข้อมูล Script Properties ที่สร้าง:
 
@@ -67,7 +68,7 @@ Commit การตั้งค่าไป GitHub แล้วโหลดห�
 
 1. เปิดเว็บที่ GitHub Pages เลือก เข้าสู่ระบบ → สมัครบัญชี ตั้งรหัสผ่านอย่างน้อย 12 ตัวอักษร
 2. เปิด Apps Script → Project Settings → Script Properties เพิ่ม `ADMIN_EMAIL` เป็นอีเมลบัญชีที่เพิ่งสมัคร
-3. เปิด Editor เลือก `promoteConfiguredAdmin_` แล้ว Run ฟังก์ชันนี้เรียกผ่านหน้าเว็บไม่ได้
+3. เปิด Editor เลือก `promoteAdministrator` แล้ว Run คำสั่งนี้ตรวจตัวตนเจ้าของโครงการก่อนทำงาน ผู้ใช้ทั่วไปเรียกเพื่อเพิ่มสิทธิ์ไม่ได้
 4. ออกจากระบบและเข้าสู่ระบบใหม่ จะเห็นเมนู “จัดการระบบ”
 
 **รหัสผ่านคือค่าที่ท่านตั้งตอนสมัคร ไม่มีรหัสผ่านกลางที่ผู้พัฒนาใส่ไว้** รหัสผ่านจริงไม่บันทึกเป็นข้อความในชีตหรือ repository เบราว์เซอร์ใช้ PBKDF2-SHA256 600,000 รอบและ salt สุ่มรายบัญชี ฝั่งเซิร์ฟเวอร์เก็บ HMAC ของค่าที่ได้พร้อม pepper ส่วนตัว
@@ -94,3 +95,4 @@ Commit การตั้งค่าไป GitHub แล้วโหลดห�
 หน้าเว็บอัปเดตผ่าน GitHub commit ส่วน Apps Script ต้องใส่ไฟล์ใหม่และเลือก Deploy → Manage deployments → Edit → New version → Deploy โดยเก็บ deployment ID เดิม เพื่อให้ `serviceUrl` เดิมยังใช้ได้
 
 อย่าเปิดแชร์ชีตหรือโฟลเดอร์แบบ Anyone with the link การดาวน์โหลด PDF ทำผ่านบริการที่ตรวจสิทธิ์บัญชีแล้วเท่านั้น
+
