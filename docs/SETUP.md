@@ -94,5 +94,7 @@ Commit การตั้งค่าไป GitHub แล้วโหลดห�
 
 หน้าเว็บอัปเดตผ่าน GitHub commit ส่วน Apps Script ต้องใส่ไฟล์ใหม่และเลือก Deploy → Manage deployments → Edit → New version → Deploy โดยเก็บ deployment ID เดิม เพื่อให้ `serviceUrl` เดิมยังใช้ได้
 
+เมื่อแก้ `config.js` ให้เปลี่ยนเลขรุ่น `?v=...` ใน import ของ `js/app.js`, `js/api.js` และ script URL ใน `index.html` ให้ตรงกัน เพื่อไม่ให้ผู้ใช้โหลดการตั้งค่าเก่าจากแคช
+
 อย่าเปิดแชร์ชีตหรือโฟลเดอร์แบบ Anyone with the link การดาวน์โหลด PDF ทำผ่านบริการที่ตรวจสิทธิ์บัญชีแล้วเท่านั้น
 
