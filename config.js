@@ -1,6 +1,6 @@
-// Set to the /exec URL of the NEW Apps Script deployment. Never put credentials here.
+// Public service endpoint; credentials stay on the server.
 export const CONFIG = Object.freeze({
   appName: 'ระบบส่งงานวิจัย',
-  serviceUrl: '',
+  serviceUrl: 'https://script.google.com/macros/s/AKfycbyxoC9mHRMrVihUfgoxAAGhprDDrOEMmzIhNE3aops4LuxGpnYhsS6VjP5_U0hC0vqS3A/exec',
   requestTimeoutMs: 90000,
 });
