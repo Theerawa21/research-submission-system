@@ -1,10 +1,12 @@
 import {CONFIG} from '../config.js?v=20261208-2';
 import {ResearchApi} from './api.js?v=20261208-2';
 import {deriveCredential,randomSalt,encodePdf,validatePdf} from './security.js';
+import {STAFF,findStaff,submissionSubject,positionLabel} from './roster.js?v=20261209-1';
 
 const $=selector=>document.querySelector(selector);
 const api=new ResearchApi();
 const state={user:null,jobs:[],users:[],file:null,revision:null,signup:false,loading:false};
+let rosterSubject='';
 const subjects=['ภาษาไทย','คณิตศาสตร์','วิทยาศาสตร์และเทคโนโลยี','สังคมศึกษา ศาสนา และวัฒนธรรม','สุขศึกษาและพลศึกษา','ศิลปะ','การงานอาชีพ','ภาษาต่างประเทศ','ปฐมวัย','กิจกรรมพัฒนาผู้เรียน','อื่น ๆ'];
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date=value=>value ? new Intl.DateTimeFormat('th-TH',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Bangkok'}).format(new Date(value)) : '—';
@@ -15,7 +17,7 @@ function toast(text){$('#toast').textContent=text;$('#toast').hidden=false;clear
 async function busy(button,fn){const old=button.textContent;button.disabled=true;button.textContent='กำลังดำเนินการ…';try{return await fn();}finally{button.disabled=false;button.textContent=old;}}
 function readStored(key){try{return JSON.parse(sessionStorage.getItem(key)||'null');}catch{return null;}}
 function store(key,value){try{if(value===null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,JSON.stringify(value));}catch{/* session still works in memory */}}
-function setAccount(account){state.user=account?.user||null;api.token=account?.token||'';store('research-session',account);$('#account-button').textContent=state.user?'ออกจากระบบ':'เข้าสู่ระบบ';$('#admin-nav').hidden=state.user?.role!=='admin';$('#submit-button').textContent=state.user?'ส่งงานวิจัย':'เข้าสู่ระบบเพื่อส่งงาน';if(state.user&&!$('#researcher-name').value)$('#researcher-name').value=state.user.name;}
+function setAccount(account){state.user=account?.user||null;api.token=account?.token||'';store('research-session',account);$('#account-button').textContent=state.user?'ออกจากระบบ':'เข้าสู่ระบบ';$('#admin-nav').hidden=state.user?.role!=='admin';$('#submit-button').textContent=state.user?'ส่งงานวิจัย':'เข้าสู่ระบบเพื่อส่งงาน';if(state.user&&!$('#researcher-name').value)$('#researcher-name').value=state.user.name;refreshResearcher();}
 function authMode(signup){state.signup=signup;$('#auth-title').textContent=signup?'สมัครบัญชี':'เข้าสู่ระบบ';$('#auth-submit').textContent=signup?'สมัครบัญชี':'เข้าสู่ระบบ';$('#signup-name-label').hidden=!signup;$('#confirm-label').hidden=!signup;$('#password-help').hidden=!signup;$('#auth-form').elements.name.required=signup;$('#auth-form').elements.confirm.required=signup;$('#auth-form').elements.password.autocomplete=signup?'new-password':'current-password';$('#auth-form').elements.password.minLength=signup?12:1;$('#toggle-auth').textContent=signup?'มีบัญชีแล้ว? เข้าสู่ระบบ':'ยังไม่มีบัญชี? สมัครบัญชี';$('#auth-error').hidden=true;}
 function openAuth(){authMode(false);$('#auth-form').reset();$('#auth-dialog').showModal();}
 function route(){const name=location.hash.slice(1)||'submit';for(const key of ['submit','track','admin'])$(`#${key}-view`).hidden=key!==name;document.querySelectorAll('.nav-link').forEach(link=>link.classList.toggle('active',link.hash===`#${name}`));$('#navigation').classList.remove('open');$('#menu-toggle').setAttribute('aria-expanded','false');if(name==='track')refreshJobs();else if(name==='admin')loadAdmin();else if(name!=='submit')location.hash='submit';}
@@ -23,7 +25,18 @@ function renderJobs(){const q=$('#search-jobs').value.toLowerCase().trim(),statu
 async function refreshJobs(){if(!state.user){state.jobs=[];renderJobs();return;}const button=$('#refresh-jobs');try{await busy(button,async()=>{state.jobs=await api.call('list');renderJobs();});}catch(error){state.jobs=[];renderJobs();$('#job-message').hidden=false;$('#job-message').textContent=error.message;}}
 async function selectFile(file){try{await validatePdf(file);state.file=file;$('#file-title').textContent=file.name;$('#file-meta').textContent=`${(file.size/1024/1024).toFixed(2)} MB · พร้อมอัปโหลด`;$('#remove-file').hidden=false;$('#submit-error').hidden=true;}catch(error){clearFile();errorAt('#submit-error',error);}}
 function clearFile(){state.file=null;$('#pdf-file').value='';$('#file-title').textContent='ลากและวางไฟล์ PDF ที่นี่';$('#file-meta').textContent='รองรับไฟล์ PDF เท่านั้น ขนาดไม่เกิน 10 MB';$('#remove-file').hidden=true;}
-function cancelRevision(){state.revision=null;$('#revision-banner').hidden=true;$('#cancel-revision').hidden=true;$('#submission-form').reset();if(state.user)$('#researcher-name').value=state.user.name;clearFile();}
+function refreshResearcher(autofill=true){
+  const person=findStaff($('#researcher-name').value);
+  const details=$('#researcher-details');
+  const subject=$('#submission-form').elements.subject;
+  const next=person?submissionSubject(person):'';
+  details.hidden=!person;
+  details.textContent=person?[positionLabel(person.position),person.subject==='-'?'':person.subject].filter(Boolean).join(' · '):'';
+  if(!autofill)return;
+  if(next&&Array.from(subject.options).some(option=>option.value===next)){subject.value=next;rosterSubject=next;}
+  else if(rosterSubject){if(subject.value===rosterSubject)subject.value='';rosterSubject='';}
+}
+function cancelRevision(){state.revision=null;$('#revision-banner').hidden=true;$('#cancel-revision').hidden=true;$('#submission-form').reset();if(state.user)$('#researcher-name').value=state.user.name;clearFile();refreshResearcher();}
 async function requestId(data){const bytes=new TextEncoder().encode(JSON.stringify(data));const digest=[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(x=>x.toString(16).padStart(2,'0')).join('');const key=`research-retry:${state.user.id}:${state.revision?.id||'new'}`;const old=readStored(key);const id=old?.digest===digest?old.id:crypto.randomUUID();store(key,{id,digest});return {id,key};}
 function downloadButton(job,v){return `<button class="button outline" data-download="${escape(job.id)}" data-version="${v.version}">ดาวน์โหลด PDF ฉบับที่ ${v.version}</button>`;}
 async function downloadFile(id,version,button){await busy(button,async()=>{const file=await api.call('download',{id,version});const bytes=Uint8Array.from(atob(file.base64),c=>c.charCodeAt(0));const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));const a=document.createElement('a');a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);});}
@@ -46,6 +59,10 @@ async function loadAdmin(){const host=$('#admin-content');if(state.user?.role!==
 
 // Native controls remain functional even when no backend is configured.
 for(const subject of subjects)$('#submission-form').elements.subject.add(new Option(subject,subject));
+for(const person of STAFF){const option=document.createElement('option');option.value=person.name;option.label=[positionLabel(person.position),person.subject==='-'?'':person.subject].filter(Boolean).join(' · ');$('#researcher-options').append(option);}
+$('#signup-name-label input').setAttribute('list','researcher-options');
+$('#researcher-name').addEventListener('input',refreshResearcher);
+$('#researcher-name').addEventListener('change',refreshResearcher);
 $('#menu-toggle').addEventListener('click',()=>{const open=$('#navigation').classList.toggle('open');$('#menu-toggle').setAttribute('aria-expanded',String(open));});
 document.querySelectorAll('.close-dialog').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
 $('#toggle-auth').addEventListener('click',()=>authMode(!state.signup));
@@ -61,7 +78,7 @@ $('#jobs').addEventListener('click',async event=>{const button=event.target.clos
 $('#detail-content').addEventListener('click',async event=>{const button=event.target.closest('button');if(!button)return;try{
   if(button.dataset.download)await downloadFile(button.dataset.download,Number(button.dataset.version),button);
   if(button.dataset.reopen)await mutateDetail(button,'reopen',{id:button.dataset.reopen});
-  if(button.dataset.revise){const job=state.jobs.find(j=>j.id===button.dataset.revise);state.revision=job;const form=$('#submission-form');form.elements.name.value=job.name;form.elements.subject.value=job.subject;form.elements.title.value=job.title;form.elements.consent.checked=false;clearFile();$('#revision-banner').textContent=`กำลังส่งฉบับแก้ไข ${job.id} · ฉบับใหม่ที่ ${job.version+1}`;$('#revision-banner').hidden=false;$('#cancel-revision').hidden=false;$('#detail-dialog').close();location.hash='submit';window.scrollTo({top:0,behavior:'smooth'});}
+  if(button.dataset.revise){const job=state.jobs.find(j=>j.id===button.dataset.revise);state.revision=job;const form=$('#submission-form');form.elements.name.value=job.name;form.elements.subject.value=job.subject;form.elements.title.value=job.title;form.elements.consent.checked=false;clearFile();refreshResearcher(false);$('#revision-banner').textContent=`กำลังส่งฉบับแก้ไข ${job.id} · ฉบับใหม่ที่ ${job.version+1}`;$('#revision-banner').hidden=false;$('#cancel-revision').hidden=false;$('#detail-dialog').close();location.hash='submit';window.scrollTo({top:0,behavior:'smooth'});}
 }catch(error){errorAt('#detail-error',error);}});
 $('#detail-content').addEventListener('submit',async event=>{event.preventDefault();const form=event.target;const id=form.dataset.id;const button=event.submitter;if(form.id==='review-form'){const data=new FormData(form);await mutateDetail(button,'review',{id,version:Number(form.dataset.version),answers:Array.from({length:10},(_,i)=>Number(data.get(`score${i}`))),comment:data.get('comment'),final:button.value==='final'});}if(form.id==='assign-form')await mutateDetail(button,'assign',{id,reviewerId:form.elements.reviewer.value});if(form.id==='publish-form')await mutateDetail(button,'publish',{id,status:form.elements.status.value});});
 $('#admin-content').addEventListener('click',async event=>{const button=event.target.closest('button');if(!button)return;try{if(button.dataset.roleId){await busy(button,()=>api.call('setRole',{id:button.dataset.roleId,role:button.dataset.role}));await loadAdmin();}if(button.dataset.reset){openReset(button.dataset.reset);}}catch(error){toast(error.message);}});
