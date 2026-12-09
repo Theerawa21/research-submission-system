@@ -44,7 +44,8 @@ function api(request) {
     if (action === 'salt') {
       rate_('salt-global', 300, 600);
       var address = username_(data.username); var account = all_('Users').filter(function (u) { return u.username === address; })[0];
-      return { ok: true, data: { salt: account ? account.salt : hmac_('decoy:' + address).slice(0, 32) } };
+      var listed = typeof staffAccount_ === 'function' && staffAccount_(address);
+      return { ok: true, data: { salt: account ? account.salt : listed ? staffLoginConfig_().salt : hmac_('decoy:' + address).slice(0, 32) } };
     }
     if (action === 'register') return { ok: true, data: register_(data) };
     if (action === 'login') return { ok: true, data: login_(data) };
@@ -104,6 +105,7 @@ function rate_(key, max, seconds) {
 function validateCredential_(data) { demand_(/^[a-f0-9]{32}$/.test(data.salt || '') && /^[a-f0-9]{64}$/.test(data.verifier || ''), 'ข้อมูลรหัสผ่านไม่ถูกต้อง'); }
 function register_(data) {
   rate_('register-global', 30, 3600); var address = username_(data.username); validateCredential_(data);
+  demand_(!/^staff-\d+$/.test(address), 'รายชื่อนี้เตรียมไว้แล้ว กรุณาเลือกชื่อและเข้าสู่ระบบ');
   demand_(cleanText_(data.name, 150), 'กรุณาระบุชื่อ');
   demand_(!all_('Users').some(function (u) { return u.username === address; }), 'ไม่สามารถสมัครด้วยชื่อผู้ใช้นี้ได้ กรุณาเข้าสู่ระบบหรือติดต่อผู้ดูแล');
   var user = { id: Utilities.getUuid(), name: cleanText_(data.name, 150), username: address, role: 'author', salt: data.salt, credentialHash: hmac_(data.verifier), authVersion: 1, createdAt: new Date().toISOString() };
@@ -113,6 +115,14 @@ function login_(data) {
   var address = username_(data.username); rate_('login-global', 200, 900); rate_('login:' + address, 8, 900);
   demand_(/^[a-f0-9]{64}$/.test(data.verifier || ''), 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
   var user = all_('Users').filter(function (u) { return u.username === address; })[0];
+  if (!user && typeof staffAccount_ === 'function') {
+    var listed = staffAccount_(address);
+    var staffConfig = listed ? staffLoginConfig_() : null;
+    if (listed && equal_(data.verifier, staffConfig.verifier)) {
+      user = { id: Utilities.getUuid(), name: listed.name, username: address, role: 'author', salt: staffConfig.salt, credentialHash: hmac_(data.verifier), authVersion: 1, createdAt: new Date().toISOString() };
+      save_('Users', user);
+    }
+  }
   var incoming = hmac_(data.verifier); demand_(user && equal_(incoming, user.credentialHash), 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
   CacheService.getScriptCache().remove('rate:' + hash_('login:' + address)); return session_(user);
 }

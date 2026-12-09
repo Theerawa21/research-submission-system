@@ -8,6 +8,8 @@ const crypto = require('node:crypto');
 function service() {
   const tables = new Map(); const props = new Map([['SPREADSHEET_ID', 'separate-sheet'], ['ROOT_FOLDER_ID', 'separate-folder'], ['PEPPER', 'server-private-pepper'], ['APP_ORIGIN', 'https://theerawa21.github.io']]);
   const cache = new Map(); const files = new Map();
+  props.set('STAFF_LOGIN_SALT','00112233445566778899aabbccddeeff');
+  props.set('STAFF_LOGIN_VERIFIER',crypto.pbkdf2Sync('123456',Buffer.from(props.get('STAFF_LOGIN_SALT'),'hex'),600000,32,'sha256').toString('hex'));
   const context = {
     console, Date, JSON, Math, Number, String, Object, Array, RegExp, Error,
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => props.get(k) || null, setProperty: (k,v) => props.set(k,v), setProperties: obj => Object.entries(obj).forEach(([k,v]) => props.set(k,v)) }) },
@@ -22,7 +24,7 @@ function service() {
     SpreadsheetApp: { openById: () => ({ getSheetByName(name) { if (!tables.has(name)) tables.set(name,[['id','data']]); const rows=tables.get(name); return { getDataRange: () => ({ getValues: () => rows.map(r=>[...r]) }), appendRow: row=>rows.push(row), getRange: (r,c,n,m) => ({ setValues: values => { values.forEach((row,i) => { rows[r-1+i] ||= []; row.forEach((v,j)=>rows[r-1+i][c-1+j]=v); }); }, getValues: () => rows.slice(r-1,r-1+n).map(row=>row.slice(c-1,c-1+m)) }), getLastRow: () => rows.length }; } }) }
   };
   vm.createContext(context);
-  for (const file of ['Domain.gs','Code.gs']) { const p=path.join(__dirname,'../backend',file); if(fs.existsSync(p)) vm.runInContext(fs.readFileSync(p,'utf8'),context); }
+  for (const file of ['Domain.gs','Staff.gs','Code.gs']) { const p=path.join(__dirname,'../backend',file); if(fs.existsSync(p)) vm.runInContext(fs.readFileSync(p,'utf8'),context); }
   return { c: context, props, tables, files };
 }
 const credential = n => ({ salt: 'a'.repeat(32), verifier: n.repeat(64) });
@@ -101,5 +103,17 @@ test('registration uses a username without email and normalizes duplicate userna
   assert.equal(s.c.api({action:'register',data:{name:'Other',username:'RESEARCH_TEACHER',...credential('b')}}).ok,false);
   assert.equal(s.c.api({action:'register',data:{name:'Other',username:'teacher@example.com',...credential('b')}}).ok,false);
   assert.equal(s.c.api({action:'login',data:{username:'RESEARCH_TEACHER',verifier:'a'.repeat(64)}}).ok,true);
+});
+test('listed staff can log in with the requested common password, without self-granting admin',()=>{
+  const s=service(); const username='staff-002';
+  const saltResult=s.c.api({action:'salt',data:{username}});assert.equal(saltResult.ok,true);
+  const verifier=crypto.pbkdf2Sync('123456',Buffer.from(saltResult.data.salt,'hex'),600000,32,'sha256').toString('hex');
+  assert.equal(s.c.api({action:'login',data:{username,verifier:'0'.repeat(64)}}).ok,false);
+  const result=s.c.api({action:'login',data:{username,verifier}});assert.equal(result.ok,true,result.error);
+  assert.equal(result.data.user.name,'ผู้ดูแลระบบ');assert.equal(result.data.user.role,'author');
+  const again=s.c.api({action:'login',data:{username,verifier}});assert.equal(again.data.user.id,result.data.user.id);
+});
+test('public registration cannot claim a reserved staff identity',()=>{
+  const s=service();assert.equal(s.c.api({action:'register',data:{name:'Impersonator',username:'staff-001',...credential('b')}}).ok,false);
 });
 
