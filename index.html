@@ -6,7 +6,7 @@
   <title>ระบบส่งงานวิจัย</title><link rel="icon" href="assets/book.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261209-4"><script type="module" src="js/app.js?v=20261209-3"></script>
+  <link rel="stylesheet" href="styles.css?v=20261209-5"><script type="module" src="js/app.js?v=20261209-5"></script>
 </head><body>
 <a class="skip-link" href="#main">ข้ามไปเนื้อหา</a>
 <header class="header"><div class="header-inner">
@@ -17,7 +17,7 @@
 <main id="main" class="main">
   <div id="service-status" class="notice" role="status" hidden></div>
   <section id="login-view" class="login-view" aria-labelledby="auth-title"><div id="auth-dialog" class="login-card"><img class="login-logo" src="assets/book.svg" width="56" height="48" alt=""><p class="login-brand">ระบบส่งงานวิจัย</p><div class="dialog-header"><h1 id="auth-title">เข้าสู่ระบบ</h1></div><p id="auth-context" class="muted">พิมพ์ค้นหาและเลือกชื่อของท่าน เพื่อส่งงานวิจัยและติดตามผล</p>
-  <form id="auth-form"><label id="signup-name-label" hidden>ชื่อ-สกุล<input name="name" maxlength="150" autocomplete="name"></label><label><span id="login-name-label">ชื่อผู้ใช้ — พิมพ์ค้นหาชื่อ</span><input name="username" list="researcher-options" type="text" required maxlength="150" autocomplete="off" placeholder="พิมพ์ค้นหาชื่อ-สกุล"></label><label>รหัสผ่าน<input name="password" type="password" required maxlength="128" autocomplete="current-password"></label><label id="confirm-label" hidden>ยืนยันรหัสผ่าน<input name="confirm" type="password" maxlength="128" autocomplete="new-password"></label><p id="password-help" class="muted" hidden>ตั้งรหัสผ่านอย่างน้อย 12 ตัวอักษร ไม่ใช้รหัสผ่านเดียวกับบัญชีอื่น</p><p class="error-text" id="auth-error" role="alert" hidden></p><button type="submit" class="button full" id="auth-submit">เข้าสู่ระบบ</button></form>
+  <form id="auth-form"><label id="signup-name-label" hidden>ชื่อ-สกุล<input name="name" maxlength="150" autocomplete="name"></label><label><span id="login-name-label">ชื่อผู้ใช้ — พิมพ์ค้นหาชื่อ</span><input name="username" aria-autocomplete="list" aria-controls="login-name-options" aria-expanded="false" type="text" required maxlength="150" autocomplete="off" placeholder="พิมพ์ค้นหาชื่อ-สกุล"><span id="login-name-options" class="name-options" role="listbox" aria-label="รายชื่อบุคลากร" hidden></span></label><label>รหัสผ่าน<input name="password" type="password" required maxlength="128" autocomplete="current-password"></label><label id="confirm-label" hidden>ยืนยันรหัสผ่าน<input name="confirm" type="password" maxlength="128" autocomplete="new-password"></label><p id="password-help" class="muted" hidden>ตั้งรหัสผ่านอย่างน้อย 12 ตัวอักษร ไม่ใช้รหัสผ่านเดียวกับบัญชีอื่น</p><p class="error-text" id="auth-error" role="alert" hidden></p><button type="submit" class="button full" id="auth-submit">เข้าสู่ระบบ</button></form>
   <button type="button" id="toggle-auth" class="text-button">ยังไม่มีบัญชี? สมัครบัญชี</button>
 </div></section>
   <section id="submit-view" hidden aria-labelledby="submit-heading">

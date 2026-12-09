@@ -19,7 +19,7 @@ async function busy(button,fn){const old=button.textContent;button.disabled=true
 function readStored(key){try{return JSON.parse(sessionStorage.getItem(key)||'null');}catch{return null;}}
 function store(key,value){try{if(value===null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,JSON.stringify(value));}catch{/* session still works in memory */}}
 function setAccount(account){state.user=account?.user||null;api.token=account?.token||'';store('research-session',account);$('#account-button').textContent=state.user?'ออกจากระบบ':'เข้าสู่ระบบ';$('#admin-nav').hidden=state.user?.role!=='admin';$('#submit-button').textContent=state.user?'ส่งงานวิจัย':'เข้าสู่ระบบเพื่อส่งงาน';if(state.user&&!$('#researcher-name').value)$('#researcher-name').value=state.user.name;refreshResearcher();}
-function authMode(signup){state.signup=signup;$('#login-name-label').textContent=signup?'ชื่อผู้ใช้สำหรับบัญชีเพิ่มเติม':'ชื่อผู้ใช้ — พิมพ์ค้นหาชื่อ';if(signup)$('#auth-form').elements.username.removeAttribute('list');else $('#auth-form').elements.username.setAttribute('list','researcher-options');$('#auth-title').textContent=signup?'สมัครบัญชี':'เข้าสู่ระบบ';$('#auth-submit').textContent=signup?'สมัครบัญชี':'เข้าสู่ระบบ';$('#signup-name-label').hidden=!signup;$('#confirm-label').hidden=!signup;$('#password-help').hidden=!signup;$('#auth-form').elements.name.required=signup;$('#auth-form').elements.confirm.required=signup;$('#auth-form').elements.password.autocomplete=signup?'new-password':'current-password';$('#auth-form').elements.password.minLength=signup?12:1;$('#toggle-auth').textContent=signup?'มีบัญชีแล้ว? เข้าสู่ระบบ':'ยังไม่มีบัญชี? สมัครบัญชี';$('#auth-error').hidden=true;}
+function authMode(signup){state.signup=signup;$('#login-name-label').textContent=signup?'ชื่อผู้ใช้สำหรับบัญชีเพิ่มเติม':'ชื่อผู้ใช้ — พิมพ์ค้นหาชื่อ';if(signup)$('#auth-form').elements.username.removeAttribute('list');else $('#auth-form').elements.username.removeAttribute('list');hideNameOptions();$('#auth-title').textContent=signup?'สมัครบัญชี':'เข้าสู่ระบบ';$('#auth-submit').textContent=signup?'สมัครบัญชี':'เข้าสู่ระบบ';$('#signup-name-label').hidden=!signup;$('#confirm-label').hidden=!signup;$('#password-help').hidden=!signup;$('#auth-form').elements.name.required=signup;$('#auth-form').elements.confirm.required=signup;$('#auth-form').elements.password.autocomplete=signup?'new-password':'current-password';$('#auth-form').elements.password.minLength=signup?12:1;$('#toggle-auth').textContent=signup?'มีบัญชีแล้ว? เข้าสู่ระบบ':'ยังไม่มีบัญชี? สมัครบัญชี';$('#auth-error').hidden=true;}
 function openAuth(){authMode(false);$('#auth-form').reset();location.hash='login';route();$('#auth-form').elements.username.focus();}
 function route(){
   let name=location.hash.slice(1)||(state.user?'submit':'login');
@@ -100,3 +100,21 @@ window.addEventListener('hashchange',route);
 async function init(){if(!CONFIG.serviceUrl){$('#service-status').textContent='ยังไม่พร้อมรับงาน — ผู้ดูแลต้องเชื่อมต่อบริการก่อน ขณะนี้ยังส่งงานหรือสมัครบัญชีไม่ได้';$('#service-status').hidden=false;$('#submit-button').disabled=true;$('#auth-submit').disabled=true;}else{try{await api.call('health');const saved=readStored('research-session');if(saved?.token){api.token=saved.token;try{const user=await api.call('me');setAccount({...saved,user});}catch{setAccount(null);}}}catch(error){$('#service-status').textContent=error.message;$('#service-status').hidden=false;}}route();}
 route();
 init();
+
+const loginName=$('#auth-form').elements.username;
+const nameOptions=$('#login-name-options');
+let nameMatches=[],activeName=-1;
+function hideNameOptions(){if(!$('#login-name-options'))return;$('#login-name-options').hidden=true;$('#auth-form').elements.username.setAttribute('aria-expanded','false');$('#auth-form').elements.username.removeAttribute('aria-activedescendant');}
+function showNameOptions(){
+ if(state.signup)return hideNameOptions();
+ const q=loginName.value.trim().replace(/\s+/g,'').toLocaleLowerCase();
+ nameMatches=STAFF.filter(p=>p.name.replace(/\s+/g,'').toLocaleLowerCase().includes(q));activeName=-1;
+ nameOptions.innerHTML=nameMatches.length?nameMatches.map((p,i)=>`<span role="option" id="login-name-${i}" data-name-index="${i}" aria-selected="false"><strong>${escape(p.name)}</strong><small>${escape([positionLabel(p.position),p.subject==='-'?'':p.subject].filter(Boolean).join(' · '))}</small></span>`).join(''):'<span class="no-name">ไม่พบรายชื่อที่ค้นหา</span>';
+ nameOptions.hidden=false;loginName.setAttribute('aria-expanded','true');
+}
+function chooseName(i){if(!nameMatches[i])return;loginName.value=nameMatches[i].name;hideNameOptions();loginName.focus();}
+loginName.setAttribute('role','combobox');
+loginName.addEventListener('focus',showNameOptions);loginName.addEventListener('input',showNameOptions);
+loginName.addEventListener('keydown',e=>{if(e.key==='Escape'){hideNameOptions();return;}if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(nameOptions.hidden)showNameOptions();if(!nameMatches.length)return;activeName=(activeName+(e.key==='ArrowDown'?1:-1)+nameMatches.length)%nameMatches.length;nameOptions.querySelectorAll('[role=option]').forEach((el,i)=>{el.setAttribute('aria-selected',String(i===activeName));if(i===activeName){loginName.setAttribute('aria-activedescendant',el.id);el.scrollIntoView({block:'nearest'});}});}else if(e.key==='Enter'&&!nameOptions.hidden&&activeName>=0){e.preventDefault();chooseName(activeName);}else if(e.key==='Tab')hideNameOptions();});
+nameOptions.addEventListener('pointerdown',e=>{const item=e.target.closest('[data-name-index]');if(item){e.preventDefault();chooseName(Number(item.dataset.nameIndex));}});
+document.addEventListener('pointerdown',e=>{if(!loginName.contains(e.target)&&!nameOptions.contains(e.target))hideNameOptions();});
