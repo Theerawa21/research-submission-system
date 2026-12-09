@@ -6,7 +6,7 @@
   <title>ระบบส่งงานวิจัย</title><link rel="icon" href="assets/book.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css"><script type="module" src="js/app.js?v=20261209-2"></script>
+  <link rel="stylesheet" href="styles.css?v=20261209-3"><script type="module" src="js/app.js?v=20261209-3"></script>
 </head><body>
 <a class="skip-link" href="#main">ข้ามไปเนื้อหา</a>
 <header class="header"><div class="header-inner">
@@ -16,7 +16,11 @@
 </div></header>
 <main id="main" class="main">
   <div id="service-status" class="notice" role="status" hidden></div>
-  <section id="submit-view" aria-labelledby="submit-heading">
+  <section id="login-view" class="login-view" aria-labelledby="auth-title"><div id="auth-dialog" class="login-card"><img class="login-logo" src="assets/book.svg" width="56" height="48" alt=""><p class="login-brand">ระบบส่งงานวิจัย</p><div class="dialog-header"><h1 id="auth-title">เข้าสู่ระบบ</h1></div><p id="auth-context" class="muted">พิมพ์ค้นหาและเลือกชื่อของท่าน เพื่อส่งงานวิจัยและติดตามผล</p>
+  <form id="auth-form"><label id="signup-name-label" hidden>ชื่อ-สกุล<input name="name" maxlength="150" autocomplete="name"></label><label><span id="login-name-label">ชื่อผู้ใช้ — พิมพ์ค้นหาชื่อ</span><input name="username" list="researcher-options" type="text" required maxlength="150" autocomplete="off" placeholder="พิมพ์ค้นหาชื่อ-สกุล"></label><label>รหัสผ่าน<input name="password" type="password" required maxlength="128" autocomplete="current-password"></label><label id="confirm-label" hidden>ยืนยันรหัสผ่าน<input name="confirm" type="password" maxlength="128" autocomplete="new-password"></label><p id="password-help" class="muted" hidden>ตั้งรหัสผ่านอย่างน้อย 12 ตัวอักษร ไม่ใช้รหัสผ่านเดียวกับบัญชีอื่น</p><p class="error-text" id="auth-error" role="alert" hidden></p><button type="submit" class="button full" id="auth-submit">เข้าสู่ระบบ</button></form>
+  <button type="button" id="toggle-auth" class="text-button">ยังไม่มีบัญชี? สมัครบัญชี</button>
+</div></section>
+  <section id="submit-view" hidden aria-labelledby="submit-heading">
     <div class="page-grid"><div class="primary-column">
       <h1 id="submit-heading">ส่งงานวิจัย</h1>
       <p class="intro">ระบบสำหรับส่งผลงานวิจัยของครู เพื่อเข้าสู่กระบวนการประเมิน<br class="desktop-break">กรุณากรอกข้อมูลให้ครบถ้วน และอัปโหลดไฟล์ในรูปแบบ PDF</p>
@@ -43,7 +47,7 @@
     </div>
     <aside class="guidance"><section class="info-panel"><h2>ขั้นตอนการส่งงาน</h2>
       <ol class="steps"><li><span class="step-number">01</span><div><h3>เตรียมไฟล์ PDF</h3><p>จัดเตรียมไฟล์งานวิจัยในรูปแบบ PDF<br>ขนาดไม่เกิน 10 MB</p></div></li><li><span class="step-number">02</span><div><h3>ส่งงานวิจัย</h3><p>เข้าสู่ระบบ กรอกข้อมูลให้ครบถ้วน<br>และอัปโหลดไฟล์งานวิจัย</p></div></li><li><span class="step-number">03</span><div><h3>ติดตามผลการประเมิน</h3><p>ตรวจสอบสถานะและผลการประเมิน<br>ได้ที่เมนู “ติดตามงาน”</p></div></li></ol>
-    </section><section class="info-panel account-info"><h2>เกี่ยวกับบัญชีผู้ใช้งาน</h2><p>ส่งงานผ่านบัญชีของท่าน เพื่อให้ติดตามผลงานได้เฉพาะเจ้าของงาน กรุณาเข้าสู่ระบบก่อนกดส่งงานทุกครั้ง</p><p>หากยังไม่มีบัญชี เลือก “สมัครบัญชี” ในหน้าต่างเข้าสู่ระบบ หากลืมรหัสผ่าน กรุณาติดต่อผู้ดูแล</p></section></aside></div>
+    </section><section class="info-panel account-info"><h2>เกี่ยวกับบัญชีผู้ใช้งาน</h2><p>ส่งงานผ่านบัญชีของท่าน เพื่อให้ติดตามผลงานได้เฉพาะเจ้าของงาน กรุณาเข้าสู่ระบบก่อนกดส่งงานทุกครั้ง</p><p>เลือกชื่อของท่านบนหน้าเข้าสู่ระบบ หากไม่มีชื่อสามารถเลือก “สมัครบัญชี” หากลืมรหัสผ่าน กรุณาติดต่อผู้ดูแล</p></section></aside></div>
   </section>
   <section id="track-view" hidden aria-labelledby="track-heading"><div class="section-heading"><div><h1 id="track-heading">ติดตามงานวิจัย</h1><p class="intro">รายการงานและผลการพิจารณาที่บัญชีของท่านมีสิทธิ์เข้าถึง</p></div><button class="button outline" id="refresh-jobs">โหลดรายการใหม่</button></div>
     <div class="filters"><label>ค้นหางาน<input id="search-jobs" type="search" placeholder="ชื่องานวิจัย ชื่อผู้ส่ง หรือเลขอ้างอิง"></label><label>สถานะ<select id="filter-status"><option value="">ทุกสถานะ</option><option>รับงานแล้ว</option><option>อยู่ระหว่างประเมิน</option><option>ต้องแก้ไข</option><option>ผ่านการประเมิน</option></select></label></div>
@@ -52,11 +56,7 @@
   <section id="admin-view" hidden aria-labelledby="admin-heading"><h1 id="admin-heading">จัดการระบบ</h1><p class="intro">จัดการบัญชีผู้ประเมิน และเกณฑ์สำหรับงานใหม่</p><div id="admin-content"></div></section>
 </main>
 <footer><div><strong>ระบบส่งงานวิจัย</strong><span>ระบบบริการสำหรับบุคลากรทางการศึกษา</span></div></footer>
-<dialog id="auth-dialog" aria-labelledby="auth-title"><div class="dialog-header"><h2 id="auth-title">เข้าสู่ระบบ</h2><button type="button" class="icon-button close-dialog" aria-label="ปิดหน้าต่าง">×</button></div><p id="auth-context" class="muted">ใช้บัญชีของท่านเพื่อส่งงานและติดตามผล</p>
-  <form id="auth-form"><label id="signup-name-label" hidden>ชื่อ-สกุล<input name="name" maxlength="150" autocomplete="name"></label><label><span id="login-name-label">ชื่อผู้ใช้ — พิมพ์ค้นหาชื่อ</span><input name="username" list="researcher-options" type="text" required maxlength="150" autocomplete="off" placeholder="พิมพ์ค้นหาชื่อ-สกุล"></label><label>รหัสผ่าน<input name="password" type="password" required maxlength="128" autocomplete="current-password"></label><label id="confirm-label" hidden>ยืนยันรหัสผ่าน<input name="confirm" type="password" maxlength="128" autocomplete="new-password"></label><p id="password-help" class="muted" hidden>ตั้งรหัสผ่านอย่างน้อย 12 ตัวอักษร ไม่ใช้รหัสผ่านเดียวกับบัญชีอื่น</p><p class="error-text" id="auth-error" role="alert" hidden></p><button type="submit" class="button full" id="auth-submit">เข้าสู่ระบบ</button></form>
-  <button type="button" id="toggle-auth" class="text-button">ยังไม่มีบัญชี? สมัครบัญชี</button>
-</dialog>
+
 <dialog id="detail-dialog" class="wide-dialog" aria-labelledby="detail-title"><div class="dialog-header"><h2 id="detail-title">รายละเอียดงานวิจัย</h2><button class="icon-button close-dialog" aria-label="ปิดหน้าต่าง">×</button></div><div id="detail-content"></div></dialog>
 <div id="toast" class="toast" role="status" hidden></div>
 </body></html>
-
